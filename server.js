@@ -1,11 +1,12 @@
 import express from "express";
-import Anthropic from "@anthropic-ai/sdk";
+import translate from "translate";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
-const client = new Anthropic();
+
+translate.engine = "google";
 
 app.use(express.json());
 app.use(express.static(join(__dirname, "public")));
@@ -17,31 +18,11 @@ app.post("/translate", async (req, res) => {
   }
 
   try {
-    const stream = await client.messages.stream({
-      model: "claude-opus-4-8",
-      max_tokens: 1024,
-      thinking: { type: "adaptive" },
-      messages: [
-        {
-          role: "user",
-          content: `Translate the following English text to Portuguese. Return only the translated text, nothing else:\n\n${text}`,
-        },
-      ],
-    });
-
-    const message = await stream.finalMessage();
-    const translated = message.content
-      .filter((b) => b.type === "text")
-      .map((b) => b.text)
-      .join("");
-
-    res.json({ translation: translated });
+    const translation = await translate(text, { from: "en", to: "pt" });
+    res.json({ translation });
   } catch (err) {
     console.error(err);
-    const message = err?.message?.includes("authentication")
-      ? "API key not configured. Set ANTHROPIC_API_KEY on the server."
-      : "Translation failed. Check server logs for details.";
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: "Translation failed. Check server logs." });
   }
 });
 
