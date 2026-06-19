@@ -38,7 +38,10 @@ app.post("/translate", async (req, res) => {
     res.json({ translation: translated });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Translation failed" });
+    const message = err?.message?.includes("authentication")
+      ? "API key not configured. Set ANTHROPIC_API_KEY on the server."
+      : "Translation failed. Check server logs for details.";
+    res.status(500).json({ error: message });
   }
 });
 
