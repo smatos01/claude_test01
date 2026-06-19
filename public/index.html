@@ -36,8 +36,8 @@
       transition: border-color 0.2s;
     }
     textarea:focus { border-color: #4a90d9; }
+    .buttons { display: flex; gap: 12px; margin-top: 14px; }
     button {
-      margin-top: 14px;
       padding: 12px 24px;
       background: #4a90d9;
       color: white;
@@ -66,7 +66,7 @@
       color: #2d3748;
     }
     .emoji { font-size: 3rem; line-height: 1; }
-    .count { font-size: 2.5rem; font-weight: 700; color: #4a90d9; margin-top: 12px; }
+    .count { font-size: 2.5rem; font-weight: 700; color: #4a90d9; }
     .detail { margin-top: 6px; font-size: 0.95rem; color: #718096; }
     .error { color: #e53e3e; }
   </style>
@@ -75,20 +75,24 @@
   <div class="card">
     <h1>Text Magic</h1>
     <textarea id="input" placeholder="Enter your text here…"></textarea>
-    <br />
-    <button onclick="analyse()">Count Vowels</button>
+    <div class="buttons">
+      <button onclick="countVowels()">Count Vowels</button>
+      <button onclick="assessSentiment()">Assess Sentiment</button>
+    </div>
     <div class="output-label" style="display:none" id="out-label">Result</div>
     <div class="output" style="display:none" id="output"></div>
   </div>
 
   <script>
-    async function analyse() {
+    function showOutput(html) {
+      document.getElementById("out-label").style.display = "block";
+      document.getElementById("output").style.display = "block";
+      document.getElementById("output").innerHTML = html;
+    }
+
+    async function countVowels() {
       const text = document.getElementById("input").value.trim();
       if (!text) return;
-
-      const output = document.getElementById("output");
-      const label = document.getElementById("out-label");
-
       try {
         const res = await fetch("/analyse", {
           method: "POST",
@@ -96,21 +100,36 @@
           body: JSON.stringify({ text }),
         });
         const data = await res.json();
-        label.style.display = "block";
-        output.style.display = "block";
         if (data.error) {
-          output.innerHTML = `<span class="error">${data.error}</span>`;
+          showOutput(`<span class="error">${data.error}</span>`);
         } else {
-          output.innerHTML = `
-            <div class="emoji">${data.emoji}</div>
+          showOutput(`
             <div class="count">${data.count}</div>
             <div class="detail">vowel${data.count !== 1 ? "s" : ""} found${data.vowels ? `: ${data.vowels}` : ""}</div>
-          `;
+          `);
         }
       } catch (e) {
-        label.style.display = "block";
-        output.style.display = "block";
-        output.innerHTML = `<span class="error">Something went wrong. Please try again.</span>`;
+        showOutput(`<span class="error">Something went wrong. Please try again.</span>`);
+      }
+    }
+
+    async function assessSentiment() {
+      const text = document.getElementById("input").value.trim();
+      if (!text) return;
+      try {
+        const res = await fetch("/analyse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+        if (data.error) {
+          showOutput(`<span class="error">${data.error}</span>`);
+        } else {
+          showOutput(`<div class="emoji">${data.emoji}</div>`);
+        }
+      } catch (e) {
+        showOutput(`<span class="error">Something went wrong. Please try again.</span>`);
       }
     }
   </script>
