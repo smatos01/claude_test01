@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English to Portuguese Translator</title>
+  <title>Vowel Counter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,11 +23,7 @@
       width: 100%;
       max-width: 640px;
     }
-    h1 {
-      font-size: 1.5rem;
-      color: #1a202c;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: 1.5rem; color: #1a202c; margin-bottom: 24px; }
     textarea {
       width: 100%;
       height: 160px;
@@ -51,8 +47,7 @@
       cursor: pointer;
       transition: background 0.2s;
     }
-    button:hover:not(:disabled) { background: #357abd; }
-    button:disabled { background: #a0aec0; cursor: not-allowed; }
+    button:hover { background: #357abd; }
     .output-label {
       margin-top: 24px;
       font-size: 0.85rem;
@@ -63,58 +58,38 @@
     }
     .output {
       margin-top: 8px;
-      min-height: 100px;
       background: #f7fafc;
       border: 1.5px solid #e2e8f0;
       border-radius: 8px;
-      padding: 12px;
+      padding: 16px;
       font-size: 1rem;
       color: #2d3748;
-      white-space: pre-wrap;
     }
+    .count { font-size: 2.5rem; font-weight: 700; color: #4a90d9; }
+    .detail { margin-top: 6px; font-size: 0.95rem; color: #718096; }
     .error { color: #e53e3e; }
-    .spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.4);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin-right: 8px;
-      vertical-align: middle;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>English → Portuguese Translator</h1>
-    <textarea id="input" placeholder="Enter English text here…"></textarea>
+    <h1>Vowel Counter</h1>
+    <textarea id="input" placeholder="Enter your text here…"></textarea>
     <br />
-    <button id="btn" onclick="translate()">Translate to Portuguese</button>
-    <div class="output-label" style="display:none" id="out-label">Translation</div>
+    <button onclick="countVowels()">Count Vowels</button>
+    <div class="output-label" style="display:none" id="out-label">Result</div>
     <div class="output" style="display:none" id="output"></div>
   </div>
 
   <script>
-    async function translate() {
+    async function countVowels() {
       const text = document.getElementById("input").value.trim();
       if (!text) return;
 
-      const btn = document.getElementById("btn");
       const output = document.getElementById("output");
       const label = document.getElementById("out-label");
 
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Translating…';
-      output.className = "output";
-      output.textContent = "";
-      output.style.display = "none";
-      label.style.display = "none";
-
       try {
-        const res = await fetch("/translate", {
+        const res = await fetch("/count-vowels", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text }),
@@ -123,19 +98,17 @@
         label.style.display = "block";
         output.style.display = "block";
         if (data.error) {
-          output.className = "output error";
-          output.textContent = "Error: " + data.error;
+          output.innerHTML = `<span class="error">${data.error}</span>`;
         } else {
-          output.textContent = data.translation;
+          output.innerHTML = `
+            <div class="count">${data.count}</div>
+            <div class="detail">vowel${data.count !== 1 ? "s" : ""} found${data.vowels ? `: ${data.vowels}` : ""}</div>
+          `;
         }
       } catch (e) {
         label.style.display = "block";
         output.style.display = "block";
-        output.className = "output error";
-        output.textContent = "Network error. Please try again.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Translate to Portuguese";
+        output.innerHTML = `<span class="error">Something went wrong. Please try again.</span>`;
       }
     }
   </script>

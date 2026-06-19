@@ -1,29 +1,24 @@
 import express from "express";
-import translate from "translate";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-translate.engine = "google";
-
 app.use(express.json());
 app.use(express.static(join(__dirname, "public")));
 
-app.post("/translate", async (req, res) => {
+app.post("/count-vowels", (req, res) => {
   const { text } = req.body;
   if (!text || !text.trim()) {
     return res.status(400).json({ error: "No text provided" });
   }
 
-  try {
-    const translation = await translate(text, { from: "en", to: "pt" });
-    res.json({ translation });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Translation failed. Check server logs." });
-  }
+  const matches = text.match(/[aeiouAEIOU]/g) || [];
+  const count = matches.length;
+  const vowels = [...new Set(matches.map(v => v.toLowerCase()))].sort().join(", ");
+
+  res.json({ count, vowels });
 });
 
 const PORT = process.env.PORT || 3000;
