@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vowel Counter</title>
+  <title>Text Magic</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -65,23 +65,24 @@
       font-size: 1rem;
       color: #2d3748;
     }
-    .count { font-size: 2.5rem; font-weight: 700; color: #4a90d9; }
+    .emoji { font-size: 3rem; line-height: 1; }
+    .count { font-size: 2.5rem; font-weight: 700; color: #4a90d9; margin-top: 12px; }
     .detail { margin-top: 6px; font-size: 0.95rem; color: #718096; }
     .error { color: #e53e3e; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Vowel Counter</h1>
+    <h1>Text Magic</h1>
     <textarea id="input" placeholder="Enter your text here…"></textarea>
     <br />
-    <button onclick="countVowels()">Count Vowels</button>
+    <button onclick="analyse()">Count Vowels</button>
     <div class="output-label" style="display:none" id="out-label">Result</div>
     <div class="output" style="display:none" id="output"></div>
   </div>
 
   <script>
-    async function countVowels() {
+    async function analyse() {
       const text = document.getElementById("input").value.trim();
       if (!text) return;
 
@@ -89,7 +90,7 @@
       const label = document.getElementById("out-label");
 
       try {
-        const res = await fetch("/count-vowels", {
+        const res = await fetch("/analyse", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text }),
@@ -101,6 +102,7 @@
           output.innerHTML = `<span class="error">${data.error}</span>`;
         } else {
           output.innerHTML = `
+            <div class="emoji">${data.emoji}</div>
             <div class="count">${data.count}</div>
             <div class="detail">vowel${data.count !== 1 ? "s" : ""} found${data.vowels ? `: ${data.vowels}` : ""}</div>
           `;
