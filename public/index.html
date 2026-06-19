@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English to Portuguese Translator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 48px 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 36px;
+      width: 100%;
+      max-width: 640px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      color: #1a202c;
+      margin-bottom: 24px;
+    }
+    textarea {
+      width: 100%;
+      height: 160px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: #4a90d9; }
+    button {
+      margin-top: 14px;
+      padding: 12px 24px;
+      background: #4a90d9;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: #357abd; }
+    button:disabled { background: #a0aec0; cursor: not-allowed; }
+    .output-label {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .output {
+      margin-top: 8px;
+      min-height: 100px;
+      background: #f7fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      color: #2d3748;
+      white-space: pre-wrap;
+    }
+    .error { color: #e53e3e; }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>English → Portuguese Translator</h1>
+    <textarea id="input" placeholder="Enter English text here…"></textarea>
+    <br />
+    <button id="btn" onclick="translate()">Translate to Portuguese</button>
+    <div class="output-label" style="display:none" id="out-label">Translation</div>
+    <div class="output" style="display:none" id="output"></div>
+  </div>
+
+  <script>
+    async function translate() {
+      const text = document.getElementById("input").value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById("btn");
+      const output = document.getElementById("output");
+      const label = document.getElementById("out-label");
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Translating…';
+      output.className = "output";
+      output.textContent = "";
+      output.style.display = "none";
+      label.style.display = "none";
+
+      try {
+        const res = await fetch("/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+        label.style.display = "block";
+        output.style.display = "block";
+        if (data.error) {
+          output.className = "output error";
+          output.textContent = "Error: " + data.error;
+        } else {
+          output.textContent = data.translation;
+        }
+      } catch (e) {
+        label.style.display = "block";
+        output.style.display = "block";
+        output.className = "output error";
+        output.textContent = "Network error. Please try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Translate to Portuguese";
+      }
+    }
+  </script>
+</body>
+</html>
